@@ -2,7 +2,7 @@
 
 # terraform-cloudflare-lz-tunnel
 
-Tunnels, their remote configuration, CNAMEs, virtual networks and routes.
+Tunnels, Cloudflare Mesh nodes, their remote configuration, CNAMEs, virtual networks and routes.
 
 A module of the [Cloudflare Landing Zone](https://github.com/itsharryshelton/CloudflareLandingZone), where the `tunnels` layer calls it. It knows nothing about accounts, layers or customers: it takes real Cloudflare IDs and validated inputs, and manages one resource group. To manage many, call it with `for_each`.
 
@@ -11,7 +11,7 @@ A module of the [Cloudflare Landing Zone](https://github.com/itsharryshelton/Clo
 ```hcl
 module "tunnel" {
   source  = "CloudflareLandingZone/lz-tunnel/cloudflare"
-  version = "~> 1.0"
+  version = "~> 2.0"
 
   account_id = "0123456789abcdef0123456789abcdef"
 
@@ -30,6 +30,13 @@ module "tunnel" {
     },
   ]
 
+  # A Cloudflare Mesh node, routed below alongside the tunnel.
+  mesh_nodes = [
+    {
+      name = "Example branch"
+    },
+  ]
+
   virtual_networks = [
     {
       name    = "example-site"
@@ -45,6 +52,11 @@ module "tunnel" {
       virtual_network_name = "example-site"
       comment              = "Example site private range."
     },
+    {
+      network        = "198.51.100.0/24"
+      mesh_node_name = "Example branch"
+      comment        = "Example branch range, through the Mesh node."
+    },
   ]
 }
 ```
@@ -56,7 +68,7 @@ The values are placeholders, taken from [examples/basic](examples/basic/main.tf)
 | Name | Version |
 |---|---|
 | terraform | `>= 1.12.0` |
-| cloudflare/cloudflare | `~> 5.7` |
+| cloudflare/cloudflare | `~> 5.27` |
 
 ## Examples
 
